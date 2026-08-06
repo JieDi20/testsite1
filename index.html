@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>领星ERP - 差评订单管理</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        /* ========== 全局重置 & 基础 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c1c7cd;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f0f2f5;
+        }
+
+        /* ========== 顶部导航 ========== */
+        .navbar {
+            background: #001529;
+            color: #fff;
+            padding: 0 24px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .navbar-brand {
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .navbar-brand i {
+            color: #1890ff;
+        }
+
+        .navbar-nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            list-style: none;
+        }
+        .navbar-nav li {
+            cursor: pointer;
+            padding: 4px 0;
+            color: rgba(255, 255, 255, 0.75);
+            transition: color 0.2s;
+            font-size: 14px;
+            position: relative;
+        }
+        .navbar-nav li:hover {
+            color: #fff;
+        }
+        .navbar-nav li.active {
+            color: #fff;
+            font-weight: 500;
+        }
+        .navbar-nav li.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #1890ff;
+            border-radius: 2px;
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-badge {
+            background: #ff4d4f;
+            color: #fff;
+            border-radius: 12px;
+            padding: 0 10px;
+            font-size: 12px;
+            line-height: 22px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .nav-badge:hover {
+            opacity: 0.85;
+        }
+
+        .nav-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1890ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .nav-avatar:hover {
+            opacity: 0.85;
+        }
+
+        /* ========== 主容器 ========== */
+        .main-container {
+            max-width: 1480px;
+            margin: 0 auto;
+            padding: 16px 20px 40px;
+        }
+
+        /* ========== 统计卡片 ========== */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 16px 18px 14px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            transition: box-shadow 0.2s;
+            cursor: default;
+            border: 1px solid #e8ecf0;
+        }
+        .stat-card:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1890ff;
+            line-height: 1.2;
+        }
+        .stat-number.green {
+            color: #52c41a;
+        }
+        .stat-number.orange {
+            color: #fa8c16;
+        }
+        .stat-number.purple {
+            color: #722ed1;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #8c8c8c;
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .stat-label i {
+            font-size: 12px;
+            color: #bfbfbf;
+        }
+
+        /* ========== 筛选区域 ========== */
+        .filter-section {
+            background: #fff;
+            border-radius: 8px;
+            padding: 16px 20px 12px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e8ecf0;
+        }
+
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 18px;
+            margin-bottom: 10px;
+        }
+
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .filter-item label {
+            color: #595959;
+            font-size: 13px;
+            white-space: nowrap;
+            font-weight: 400;
+        }
+        .filter-item select,
+        .filter-item input[type="text"],
+        .filter-item input[type="date"] {
+            height: 32px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            padding: 0 10px;
+            font-size: 13px;
+            background: #fff;
+            color: #333;
+            outline: none;
+            transition: border-color 0.2s;
+            min-width: 110px;
+        }
+        .filter-item select:focus,
+        .filter-item input:focus {
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.15);
+        }
+        .filter-item select {
+            appearance: auto;
+            cursor: pointer;
+        }
+        .filter-item input[type="date"] {
+            min-width: 130px;
+        }
+        .filter-item .date-sep {
+            color: #bfbfbf;
+            padding: 0 2px;
+        }
+
+        .filter-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 32px;
+            padding: 0 16px;
+            border-radius: 4px;
+            border: 1px solid #d9d9d9;
+            background: #fff;
+            color: #595959;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            font-weight: 400;
+        }
+        .btn:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        .btn-primary {
+            background: #1890ff;
+            border-color: #1890ff;
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: #40a9ff;
+            border-color: #40a9ff;
+            color: #fff;
+        }
+        .btn-primary:active {
+            background: #096dd9;
+            border-color: #096dd9;
+        }
+        .btn-outline {
+            background: transparent;
+            border-color: #d9d9d9;
+        }
+        .btn-outline:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        .btn-sm {
+            height: 28px;
+            padding: 0 12px;
+            font-size: 12px;
+        }
+        .btn-text {
+            border: none;
+            background: transparent;
+            color: #1890ff;
+            padding: 0 6px;
+            height: auto;
+        }
+        .btn-text:hover {
+            color: #40a9ff;
+            background: transparent;
+        }
+        .btn-danger-text {
+            border: none;
+            background: transparent;
+            color: #ff4d4f;
+            padding: 0 6px;
+            height: auto;
+        }
+        .btn-danger-text:hover {
+            color: #ff7875;
+            background: transparent;
+        }
+
+        /* ========== 工具栏 ========== */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            margin-bottom: 12px;
+        }
+
+        .toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-left .selected-info {
+            color: #595959;
+            font-size: 13px;
+        }
+        .toolbar-left .selected-info strong {
+            color: #1890ff;
+        }
+
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-title .sub {
+            font-size: 13px;
+            font-weight: 400;
+            color: #8c8c8c;
+        }
+
+        /* ========== 表格 ========== */
+        .table-wrapper {
+            background: #fff;
+            border-radius: 8px;
+            border: 1px solid #e8ecf0;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+            padding-bottom: 2px;
+        }
+
+        table.order-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            min-width: 1200px;  /* 增加宽度以容纳备注列 */
+        }
+
+        table.order-table thead {
+            background: #fafafa;
+            border-bottom: 1px solid #e8ecf0;
+        }
+
+        table.order-table thead th {
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 500;
+            color: #595959;
+            font-size: 12px;
+            white-space: nowrap;
+            border-right: 1px solid #f0f0f0;
+            position: sticky;
+            top: 0;
+            background: #fafafa;
+            z-index: 2;
+        }
+        table.order-table thead th:last-child {
+            border-right: none;
+        }
+        table.order-table thead th .th-inner {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        table.order-table thead th .th-inner i {
+            color: #bfbfbf;
+            font-size: 11px;
+        }
+
+        table.order-table tbody tr {
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.15s;
+        }
+        table.order-table tbody tr:hover {
+            background: #fafafa;
+        }
+        table.order-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        table.order-table tbody td {
+            padding: 10px 12px;
+            vertical-align: middle;
+            color: #333;
+            border-right: 1px solid #f5f5f5;
+        }
+        table.order-table tbody td:last-child {
+            border-right: none;
+        }
+
+        .checkbox-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .checkbox-wrap input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #1890ff;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .store-code {
+            font-weight: 500;
+            color: #1a1a1a;
+        }
+        .store-badge {
+            display: inline-block;
+            background: #e6f7ff;
+            color: #1890ff;
+            font-size: 11px;
+            padding: 0 6px;
+            border-radius: 3px;
+            margin-top: 2px;
+            font-weight: 400;
+        }
+
+        .country-cell {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .country-cell .flag {
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        .product-cell .prod-name {
+            font-weight: 500;
+            color: #1a1a1a;
+            display: block;
+        }
+        .product-cell .prod-detail {
+            font-size: 11px;
+            color: #8c8c8c;
+            display: block;
+            margin-top: 1px;
+            word-break: break-all;
+        }
+        .product-cell .prod-detail a {
+            color: #1890ff;
+            text-decoration: none;
+        }
+        .product-cell .prod-detail a:hover {
+            text-decoration: underline;
+        }
+
+        .promo-cell {
+            font-weight: 400;
+            color: #1a1a1a;
+        }
+
+        .buyer-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .buyer-cell .buyer-name {
+            font-weight: 500;
+        }
+
+        .label-sm {
+            font-size: 10px;
+            color: #8c8c8c;
+            background: #f5f5f5;
+            padding: 0 4px;
+            border-radius: 2px;
+            line-height: 16px;
+        }
+
+        .pagination-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px 16px;
+            padding: 12px 16px 14px;
+            border-top: 1px solid #f0f0f0;
+            background: #fafafa;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .pagination-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #595959;
+            font-size: 13px;
+        }
+        .pagination-left select {
+            height: 28px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            padding: 0 6px;
+            font-size: 13px;
+            background: #fff;
+            cursor: pointer;
+            outline: none;
+        }
+        .pagination-left select:focus {
+            border-color: #1890ff;
+        }
+
+        .pagination-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .pagination-right .page-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            border: 1px solid #d9d9d9;
+            background: #fff;
+            color: #595959;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            padding: 0 6px;
+        }
+        .pagination-right .page-btn:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        .pagination-right .page-btn.active {
+            background: #1890ff;
+            border-color: #1890ff;
+            color: #fff;
+        }
+        .pagination-right .page-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        .pagination-right .page-jump {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: #595959;
+            font-size: 13px;
+            margin-left: 8px;
+        }
+        .pagination-right .page-jump input {
+            width: 40px;
+            height: 28px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .pagination-right .page-jump input:focus {
+            border-color: #1890ff;
+        }
+        .pagination-right .page-jump .btn {
+            height: 28px;
+            padding: 0 10px;
+            font-size: 12px;
+        }
+
+        @media (max-width: 1200px) {
+            .stats-row {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 0 12px;
+                flex-wrap: wrap;
+                height: auto;
+                min-height: 50px;
+                gap: 6px 0;
+            }
+            .navbar-left {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+            .navbar-nav {
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+            .navbar-nav li {
+                font-size: 13px;
+            }
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            .filter-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+            .filter-item {
+                flex-wrap: wrap;
+            }
+            .filter-actions {
+                margin-left: 0;
+                justify-content: flex-start;
+            }
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .toolbar-left,
+            .toolbar-right {
+                flex-wrap: wrap;
+            }
+            .pagination-section {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+            .pagination-right {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .main-container {
+                padding: 12px 10px 30px;
+            }
+            .stat-number {
+                font-size: 22px;
+            }
+            table.order-table {
+                font-size: 12px;
+                min-width: 1000px;
+            }
+            table.order-table thead th,
+            table.order-table tbody td {
+                padding: 6px 8px;
+            }
+        }
+        @media (max-width: 480px) {
+            .stats-row {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .stat-card {
+                padding: 12px 14px;
+            }
+            .stat-number {
+                font-size: 20px;
+            }
+            .navbar-brand {
+                font-size: 14px;
+            }
+            .filter-item select,
+            .filter-item input {
+                min-width: 80px;
+                font-size: 12px;
+            }
+        }
+
+        .text-ellipsis {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 180px;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .text-muted {
+            color: #8c8c8c;
+        }
+        .gap-1 {
+            gap: 4px;
+        }
+        .mt-1 {
+            margin-top: 4px;
+        }
+        .flex {
+            display: flex;
+        }
+        .flex-center {
+            display: flex;
+            align-items: center;
+        }
+
+        table.order-table tbody tr.selected {
+            background: #e6f7ff !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== 顶部导航 ===== -->
+    <header class="navbar">
+        <div class="navbar-left">
+            <div class="navbar-brand">
+                <i class="fas fa-star"></i> 领星ERP
+            </div>
+            <ul class="navbar-nav">
+                <li class="active">首页</li>
+                <li>差评管理</li>
+                <li>新功能</li>
+                <li>亚马逊</li>
+                <li>帮助</li>
+            </ul>
+        </div>
+        <div class="navbar-right">
+            <span class="nav-badge">5</span>
+            <div class="nav-avatar">A</div>
+        </div>
+    </header>
+
+    <!-- ===== 主容器 ===== -->
+    <div class="main-container">
+
+        <!-- ===== 统计卡片 ===== -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-number">5</div>
+                <div class="stat-label"><i class="far fa-file-alt"></i> 总差评</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number green">3</div>
+                <div class="stat-label"><i class="fas fa-check-circle"></i> 已登记</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number orange">2</div>
+                <div class="stat-label"><i class="fas fa-clock"></i> 待处理</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number purple">1</div>
+                <div class="stat-label"><i class="fas fa-star"></i> 1星</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" style="color:#13c2c2;">4</div>
+                <div class="stat-label"><i class="fas fa-flag"></i> 需跟进</div>
+            </div>
+        </div>
+
+        <!-- ===== 筛选区域 ===== -->
+        <div class="filter-section">
+            <div class="filter-row">
+                <div class="filter-item">
+                    <label><i class="fas fa-globe-americas"></i> 站点</label>
+                    <select id="siteFilter">
+                        <option value="">全部</option>
+                        <option value="美国">美国</option>
+                        <option value="西班牙">西班牙</option>
+                        <option value="意大利">意大利</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label>店铺</label>
+                    <select id="storeFilter">
+                        <option value="">全部</option>
+                        <option value="凌云-US">凌云-US</option>
+                        <option value="恒泰-US">恒泰-US</option>
+                        <option value="优品-ES">优品-ES</option>
+                        <option value="恒泰-IT">恒泰-IT</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label>星级</label>
+                    <select id="starFilter">
+                        <option value="">全部</option>
+                        <option value="1星">1星</option>
+                        <option value="2星">2星</option>
+                        <option value="3星">3星</option>
+                        <option value="4星">4星</option>
+                        <option value="5星">5星</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label>订单号</label>
+                    <input type="text" id="orderSearchInput" placeholder="输入订单号搜索" style="min-width:180px;" />
+                </div>
+                <div class="filter-actions">
+                    <button class="btn btn-primary" id="searchBtn"><i class="fas fa-search"></i> 搜索</button>
+                    <button class="btn" id="resetBtn"><i class="fas fa-undo"></i> 重置</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 工具栏 ===== -->
+        <div class="toolbar">
+            <div class="toolbar-left">
+                <span class="section-title">
+                    差评列表
+                    <span class="sub"><i class="far fa-clock"></i> 实时更新</span>
+                </span>
+                <span class="selected-info">
+                    已选 <strong id="selectedCount">0</strong> 条数据
+                </span>
+            </div>
+            <div class="toolbar-right">
+                <button class="btn btn-sm"><i class="fas fa-tag"></i> 标记</button>
+                <button class="btn btn-sm"><i class="fas fa-envelope"></i> 联系买家</button>
+                <button class="btn btn-sm btn-primary"><i class="fas fa-check"></i> 登记处理</button>
+                <button class="btn btn-sm"><i class="fas fa-pen"></i> 备注</button>
+            </div>
+        </div>
+
+        <!-- ===== 表格 ===== -->
+        <div class="table-wrapper">
+            <div class="table-scroll">
+                <table class="order-table" id="orderTable">
+                    <thead>
+                        <tr>
+                            <th style="width:36px;">
+                                <div class="th-inner">
+                                    <input type="checkbox" id="selectAll" />
+                                </div>
+                            </th>
+                            <th style="min-width:80px;">
+                                <div class="th-inner">店铺 <i class="fas fa-sort"></i></div>
+                            </th>
+                            <th style="min-width:80px;">
+                                <div class="th-inner">星级 <i class="fas fa-sort"></i></div>
+                            </th>
+                            <th style="min-width:140px;">
+                                <div class="th-inner">ASIN <i class="fas fa-sort"></i></div>
+                            </th>
+                            <th style="min-width:70px;">
+                                <div class="th-inner">国家 <i class="fas fa-sort"></i></div>
+                            </th>
+                            <th style="min-width:200px;">
+                                <div class="th-inner">商品信息 / 差评链接 <i class="fas fa-sort"></i></div>
+                            </th>
+                            <th style="min-width:120px;">
+                                <div class="th-inner">Review ID <i class="fas fa-sort"></i></div>
+                            </th>
+                            <th style="min-width:100px;">
+                                <div class="th-inner">订单号 <i class="fas fa-sort"></i></div>
+                            </th>
+                            <th style="min-width:120px;">
+                                <div class="th-inner">顾客姓名 <i class="fas fa-sort"></i></div>
+                            </th>
+                            <!-- 新增备注列 -->
+                            <th style="min-width:160px;">
+                                <div class="th-inner">备注 <i class="fas fa-pencil-alt"></i></div>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- 由 JavaScript 动态渲染 -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ===== 分页 ===== -->
+            <div class="pagination-section">
+                <div class="pagination-left">
+                    <span>20条/页</span>
+                    <select id="pageSizeSelect">
+                        <option value="10">10</option>
+                        <option value="20" selected>20</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                    <span>共 <strong id="totalCount">0</strong> 条</span>
+                </div>
+                <div class="pagination-right">
+                    <button class="page-btn" id="prevPage"><i class="fas fa-chevron-left"></i></button>
+                    <span id="pageNumbers"></span>
+                    <button class="page-btn" id="nextPage"><i class="fas fa-chevron-right"></i></button>
+                    <div class="page-jump">
+                        前往
+                        <input type="number" id="jumpInput" min="1" value="1" />
+                        页
+                        <button class="btn btn-sm" id="jumpBtn">跳转</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ================================================================
+        //  数据（已脱敏，共5条，新增 remark 字段）
+        // ================================================================
+        const orderData = [{
+            id: 1,
+            store: '凌云-US',
+            country: '美国',
+            flag: '🇺🇸',
+            star: '4星',
+            asin: 'B0X4T2M7K9',
+            reviewId: 'R1A2B3C4D5E6',
+            orderNumber: '111-2345678-9012345',
+            buyer: 'Michael Chen',
+            link: 'https://amzn.to/review1',
+            status: '已登记',
+            remark: ''  // 新增备注字段
+        }, {
+            id: 2,
+            store: '恒泰-US',
+            country: '美国',
+            flag: '🇺🇸',
+            star: '2星',
+            asin: 'B0Y9P8R6N4',
+            reviewId: 'R2F4G6H8J0K',
+            orderNumber: '112-3456789-0123456',
+            buyer: 'Sarah Johnson',
+            link: 'https://amzn.to/review2',
+            status: '已登记',
+            remark: ''
+        }, {
+            id: 3,
+            store: '优品-ES',
+            country: '西班牙',
+            flag: '🇪🇸',
+            star: '5星',
+            asin: 'B0Z7M5K3L1',
+            reviewId: 'R3Q5W7E9R1T',
+            orderNumber: '401-1234567-8910111',
+            buyer: 'Carlos Garcia',
+            link: 'https://amzn.to/review3',
+            status: '已登记',
+            remark: ''
+        }, {
+            id: 4,
+            store: '恒泰-US',
+            country: '美国',
+            flag: '🇺🇸',
+            star: '3星',
+            asin: 'B0W3R9T7Y5',
+            reviewId: 'R4U8I2O4A6S',
+            orderNumber: '402-9876543-2109876',
+            buyer: 'Emily Davis',
+            link: 'https://amzn.to/review4',
+            status: '待处理',
+            remark: ''
+        }, {
+            id: 5,
+            store: '恒泰-IT',
+            country: '意大利',
+            flag: '🇮🇹',
+            star: '1星',
+            asin: 'B0V2X4C6V8',
+            reviewId: 'R5D7F9G1H3J',
+            orderNumber: '403-5556667-8889990',
+            buyer: 'Luca Rossi',
+            link: 'https://amzn.to/review5',
+            status: '待处理',
+            remark: ''
+        }];
+
+        // ================================================================
+        //  状态
+        // ================================================================
+        let currentPage = 1;
+        let pageSize = 20;
+        let selectedIds = new Set();
+        let filteredData = [...orderData]; // 当前展示的数据（经过筛选）
+
+        // ================================================================
+        //  DOM 引用
+        // ================================================================
+        const tbody = document.getElementById('tableBody');
+        const selectAll = document.getElementById('selectAll');
+        const selectedCountEl = document.getElementById('selectedCount');
+        const totalCountEl = document.getElementById('totalCount');
+        const pageSizeSelect = document.getElementById('pageSizeSelect');
+        const prevPageBtn = document.getElementById('prevPage');
+        const nextPageBtn = document.getElementById('nextPage');
+        const pageNumbersEl = document.getElementById('pageNumbers');
+        const jumpInput = document.getElementById('jumpInput');
+        const jumpBtn = document.getElementById('jumpBtn');
+        const searchInput = document.getElementById('orderSearchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const siteFilter = document.getElementById('siteFilter');
+        const storeFilter = document.getElementById('storeFilter');
+        const starFilter = document.getElementById('starFilter');
+
+        // ================================================================
+        //  渲染函数
+        // ================================================================
+        function getStarColor(star) {
+            const map = { '1星': '#cf1322', '2星': '#fa8c16', '3星': '#faad14', '4星': '#52c41a', '5星': '#1890ff' };
+            return map[star] || '#595959';
+        }
+
+        function renderTable() {
+            const start = (currentPage - 1) * pageSize;
+            const end = Math.min(start + pageSize, filteredData.length);
+            const pageData = filteredData.slice(start, end);
+            const total = filteredData.length;
+
+            totalCountEl.textContent = total;
+
+            if (pageData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:40px 0;color:#bfbfbf;">暂无匹配的订单</td></tr>`;
+                updatePagination(total);
+                return;
+            }
+
+            let html = '';
+            pageData.forEach(item => {
+                const checked = selectedIds.has(item.id) ? 'checked' : '';
+                const productInfo = `
+                            <span class="prod-name">${item.asin}</span>
+                            <span class="prod-detail"><a href="${item.link}" target="_blank">查看差评</a></span>
+                        `;
+
+                html += `
+                        <tr class="${checked ? 'selected' : ''}" data-id="${item.id}">
+                            <td>
+                                <div class="checkbox-wrap">
+                                    <input type="checkbox" class="row-checkbox" data-id="${item.id}" ${checked} />
+                                </div>
+                            </td>
+                            <td>
+                                <div class="store-code">${item.store}</div>
+                                <span class="label-sm">${item.status}</span>
+                            </td>
+                            <td>
+                                <span style="color:${getStarColor(item.star)};font-weight:600;">${item.star}</span>
+                            </td>
+                            <td>
+                                <div class="sku-cell">
+                                    <span class="sku-name">${item.asin}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="country-cell">
+                                    <span class="flag">${item.flag}</span>
+                                    ${item.country}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="product-cell">
+                                    ${productInfo}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="promo-cell">${item.reviewId}</div>
+                            </td>
+                            <td>
+                                <strong style="color:#1a1a1a;">${item.orderNumber}</strong>
+                            </td>
+                            <td>
+                                <div class="buyer-cell">
+                                    <span class="buyer-name">${item.buyer}</span>
+                                </div>
+                            </td>
+                            <!-- 备注列：文本框 -->
+                            <td>
+                                <input type="text" class="remark-input" data-id="${item.id}" 
+                                       value="${item.remark || ''}" 
+                                       placeholder="输入备注" 
+                                       style="width:100%;border:1px solid #d9d9d9;border-radius:4px;padding:4px 6px;font-size:13px;background:#fff;" />
+                            </td>
+                        </tr>
+                    `;
+            });
+
+            tbody.innerHTML = html;
+            updatePagination(total);
+            updateSelectedCount();
+            updateSelectAllState();
+
+            // 绑定备注输入事件（委托方式）
+            tbody.querySelectorAll('.remark-input').forEach(input => {
+                input.addEventListener('input', function() {
+                    const id = parseInt(this.dataset.id);
+                    const item = orderData.find(d => d.id === id);
+                    if (item) {
+                        item.remark = this.value;
+                        // 同时更新 filteredData 中的对应项（因为 filteredData 引用的是同一对象）
+                    }
+                });
+            });
+
+            // 绑定复选框事件
+            document.querySelectorAll('.row-checkbox').forEach(cb => {
+                cb.addEventListener('change', function() {
+                    const id = parseInt(this.dataset.id);
+                    if (this.checked) {
+                        selectedIds.add(id);
+                    } else {
+                        selectedIds.delete(id);
+                    }
+                    const tr = this.closest('tr');
+                    if (tr) tr.classList.toggle('selected', this.checked);
+                    updateSelectedCount();
+                    updateSelectAllState();
+                });
+            });
+        }
+
+        function updatePagination(total) {
+            const totalPages = Math.ceil(total / pageSize) || 1;
+            const current = Math.min(currentPage, totalPages);
+
+            let html = '';
+            const maxShow = 7;
+            let startPage = Math.max(1, current - Math.floor(maxShow / 2));
+            let endPage = Math.min(totalPages, startPage + maxShow - 1);
+            if (endPage - startPage < maxShow - 1) {
+                startPage = Math.max(1, endPage - maxShow + 1);
+            }
+
+            if (startPage > 1) {
+                html += `<button class="page-btn" data-page="1">1</button>`;
+                if (startPage > 2) html += `<span class="page-btn disabled">…</span>`;
+            }
+            for (let p = startPage; p <= endPage; p++) {
+                html += `<button class="page-btn ${p === current ? 'active' : ''}" data-page="${p}">${p}</button>`;
+            }
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) html += `<span class="page-btn disabled">…</span>`;
+                html += `<button class="page-btn" data-page="${totalPages}">${totalPages}</button>`;
+            }
+
+            pageNumbersEl.innerHTML = html;
+
+            pageNumbersEl.querySelectorAll('.page-btn:not(.disabled)').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const page = parseInt(this.dataset.page);
+                    if (!isNaN(page) && page !== currentPage) {
+                        currentPage = page;
+                        renderTable();
+                    }
+                });
+            });
+
+            prevPageBtn.classList.toggle('disabled', current <= 1);
+            nextPageBtn.classList.toggle('disabled', current >= totalPages);
+
+            jumpInput.value = current;
+            jumpInput.max = totalPages;
+        }
+
+        function updateSelectedCount() {
+            selectedCountEl.textContent = selectedIds.size;
+        }
+
+        function updateSelectAllState() {
+            const checkboxes = document.querySelectorAll('.row-checkbox');
+            const checked = document.querySelectorAll('.row-checkbox:checked');
+            if (checkboxes.length === 0) {
+                selectAll.checked = false;
+                selectAll.indeterminate = false;
+                return;
+            }
+            if (checked.length === checkboxes.length) {
+                selectAll.checked = true;
+                selectAll.indeterminate = false;
+            } else if (checked.length === 0) {
+                selectAll.checked = false;
+                selectAll.indeterminate = false;
+            } else {
+                selectAll.checked = false;
+                selectAll.indeterminate = true;
+            }
+        }
+
+        // ================================================================
+        //  筛选逻辑
+        // ================================================================
+        function applyFilters() {
+            const site = siteFilter.value;
+            const store = storeFilter.value;
+            const star = starFilter.value;
+            const orderSearch = searchInput.value.trim();
+
+            filteredData = orderData.filter(item => {
+                let match = true;
+                if (site && item.country !== site) match = false;
+                if (store && item.store !== store) match = false;
+                if (star && item.star !== star) match = false;
+                if (orderSearch && !item.orderNumber.includes(orderSearch)) match = false;
+                return match;
+            });
+
+            currentPage = 1;
+            renderTable();
+        }
+
+        // ================================================================
+        //  事件绑定
+        // ================================================================
+
+        // 全选
+        selectAll.addEventListener('change', function() {
+            const checked = this.checked;
+            document.querySelectorAll('.row-checkbox').forEach(cb => {
+                cb.checked = checked;
+                const id = parseInt(cb.dataset.id);
+                if (checked) {
+                    selectedIds.add(id);
+                } else {
+                    selectedIds.delete(id);
+                }
+                const tr = cb.closest('tr');
+                if (tr) tr.classList.toggle('selected', checked);
+            });
+            updateSelectedCount();
+            updateSelectAllState();
+        });
+
+        // 搜索按钮
+        searchBtn.addEventListener('click', applyFilters);
+        searchInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') applyFilters();
+        });
+
+        // 重置按钮
+        resetBtn.addEventListener('click', function() {
+            siteFilter.value = '';
+            storeFilter.value = '';
+            starFilter.value = '';
+            searchInput.value = '';
+            applyFilters();
+        });
+
+        // 其他筛选变化时自动搜索
+        siteFilter.addEventListener('change', applyFilters);
+        storeFilter.addEventListener('change', applyFilters);
+        starFilter.addEventListener('change', applyFilters);
+
+        // 每页条数
+        pageSizeSelect.addEventListener('change', function() {
+            pageSize = parseInt(this.value);
+            currentPage = 1;
+            renderTable();
+        });
+
+        // 上一页
+        prevPageBtn.addEventListener('click', function() {
+            const totalPages = Math.ceil(filteredData.length / pageSize);
+            if (currentPage > 1) {
+                currentPage--;
+                renderTable();
+            }
+        });
+
+        // 下一页
+        nextPageBtn.addEventListener('click', function() {
+            const totalPages = Math.ceil(filteredData.length / pageSize);
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderTable();
+            }
+        });
+
+        // 跳转
+        jumpBtn.addEventListener('click', function() {
+            const val = parseInt(jumpInput.value);
+            const totalPages = Math.ceil(filteredData.length / pageSize);
+            if (!isNaN(val) && val >= 1 && val <= totalPages) {
+                currentPage = val;
+                renderTable();
+            } else {
+                jumpInput.value = currentPage;
+            }
+        });
+
+        jumpInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                jumpBtn.click();
+            }
+        });
+
+        // 点击行切换选中
+        document.addEventListener('click', function(e) {
+            const tr = e.target.closest('tr[data-id]');
+            if (tr && !e.target.closest('input[type="checkbox"]') && !e.target.closest('.remark-input')) {
+                const cb = tr.querySelector('.row-checkbox');
+                if (cb) {
+                    cb.checked = !cb.checked;
+                    const id = parseInt(cb.dataset.id);
+                    if (cb.checked) {
+                        selectedIds.add(id);
+                    } else {
+                        selectedIds.delete(id);
+                    }
+                    tr.classList.toggle('selected', cb.checked);
+                    updateSelectedCount();
+                    updateSelectAllState();
+                }
+            }
+        });
+
+        // ================================================================
+        //  初始化
+        // ================================================================
+        applyFilters();
+
+        console.log('✅ 差评订单管理（含备注）已加载，数据条数:', orderData.length);
+    </script>
+
+</body>
+</html>
